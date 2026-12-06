@@ -1,0 +1,23 @@
+{
+  "name": "visual-website-diff",
+  "displayName": "Visual Website Diff",
+  "version": "1.0.0",
+  "description": "Compare two versions of a website page by page and highlight every changed word on the live new site, with the old text shown underneath. Share it as a review link.",
+  "author": {
+    "name": "NHTanvir",
+    "url": "https://github.com/NHTanvir"
+  },
+  "homepage": "https://nhtanvir.github.io/visual-website-diff/",
+  "repository": "https://github.com/NHTanvir/visual-website-diff",
+  "license": "MIT",
+  "keywords": [
+    "website diff",
+    "visual diff",
+    "compare websites",
+    "staging vs production",
+    "content review",
+    "change review",
+    "highlight changes",
+    "client review"
+  ]
+}
