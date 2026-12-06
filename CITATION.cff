@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use Visual Website Diff, please cite it as below."
+title: "Visual Website Diff"
+abstract: "An open-source Agent Skill for Claude Code that compares every page of two versions of a website and highlights each changed word on the live new site, with the old text shown underneath."
+type: software
+authors:
+  - name: "NHTanvir"
+    website: "https://github.com/NHTanvir"
+license: MIT
+version: 1.0.0
+repository-code: "https://github.com/NHTanvir/visual-website-diff"
+url: "https://nhtanvir.github.io/visual-website-diff/"
+keywords:
+  - website diff
+  - visual diff
+  - content review
+  - agent skills
+  - claude code
