@@ -1,0 +1,18 @@
+{
+  "name": "visual-website-diff",
+  "owner": {
+    "name": "NHTanvir",
+    "url": "https://github.com/NHTanvir"
+  },
+  "description": "Visual Website Diff: see every changed word between two versions of any website, on the live page.",
+  "plugins": [
+    {
+      "name": "visual-website-diff",
+      "source": "./",
+      "description": "Compare two versions of a website page by page and highlight every changed word on the live new site, with the old text shown underneath.",
+      "version": "1.0.0",
+      "category": "development",
+      "tags": ["website-diff", "visual-diff", "content-review", "qa", "staging"]
+    }
+  ]
+}
