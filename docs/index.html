@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual Website Diff: compare two versions of a website word by word</title>
+<meta name="description" content="Compare every page of two versions of a website and see each changed word highlighted on the live page, with the old text underneath. Free and open source.">
+<link rel="canonical" href="https://nhtanvir.github.io/visual-website-diff/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Visual Website Diff: see every changed word between two versions of a website">
+<meta property="og:description" content="Every changed word highlighted on the live page, with the old text underneath. Open-source Agent Skill for Claude Code; works on any website.">
+<meta property="og:url" content="https://nhtanvir.github.io/visual-website-diff/">
+<meta property="og:image" content="https://nhtanvir.github.io/visual-website-diff/img/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Visual Website Diff">
+<meta name="twitter:description" content="Every changed word between two versions of a website, highlighted on the live page with the old text underneath.">
+<meta name="twitter:image" content="https://nhtanvir.github.io/visual-website-diff/img/social-preview.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Crect x='6' y='13' width='20' height='8' rx='2' fill='%23ffe600'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Visual Website Diff",
+      "description": "Visual Website Diff is an open-source Agent Skill for Claude Code that compares every page of two versions of a website and highlights each changed word on the live new site, with the old text shown underneath.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Linux, macOS, Windows",
+      "url": "https://nhtanvir.github.io/visual-website-diff/",
+      "downloadUrl": "https://github.com/NHTanvir/visual-website-diff",
+      "sameAs": ["https://github.com/NHTanvir/visual-website-diff"],
+      "image": "https://nhtanvir.github.io/visual-website-diff/img/hero.png",
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "author": { "@type": "Person", "name": "NHTanvir", "url": "https://github.com/NHTanvir" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How do I compare two versions of a website?", "acceptedAnswer": { "@type": "Answer", "text": "Run both versions, for example production and staging, or main and your branch. Then run pagediff.py --new <new-url> --old <old-url> --out review/pages. It compares every page in the sitemap and prints the number of changes on each. Serve the review with review_proxy.py to see each change marked on the page. With the skill installed, ask your agent to compare staging with production and it runs these steps for you." } },
+        { "@type": "Question", "name": "How do I show a client what changed between staging and production?", "acceptedAnswer": { "@type": "Answer", "text": "Make the review, then share the proxy through ngrok with a password set in an ngrok traffic policy. Send the client the link and the password. They see the new site with every change marked and step through with Prev and Next; nothing needs installing on their side." } },
+        { "@type": "Question", "name": "Does it work with WordPress, Next.js, Laravel or a static site?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, with any site whose pages contain their text in the HTML the server sends: WordPress, WooCommerce, Next.js server-rendered and static pages, Laravel, Django, Rails, Hugo, Jekyll, Astro and plain HTML. For WordPress, use the core sitemap with --sitemap /wp-sitemap.xml. A page whose text is built entirely in the browser is not supported yet." } },
+        { "@type": "Question", "name": "Does it change my website's code?", "acceptedAnswer": { "@type": "Answer", "text": "No. A local proxy adds the overlay on the way to the browser. You can also add one script tag to your own dev server and take it out after the review." } },
+        { "@type": "Question", "name": "What changes does it not catch?", "acceptedAnswer": { "@type": "Answer", "text": "Layout, styling and colour changes; text that JavaScript adds after the page loads; text inside images (images whose file changed are outlined, not compared); pages missing from the sitemap or the list of paths; and pages behind a login, because it compares what a logged-out visitor sees." } },
+        { "@type": "Question", "name": "Is this visual regression testing?", "acceptedAnswer": { "@type": "Answer", "text": "No. Visual regression tools compare screenshots pixel by pixel to catch broken layouts. Visual Website Diff compares the words on each page and shows the old wording in place, for reviewing content: copy edits, prices, legal text, translations and migrations." } },
+        { "@type": "Question", "name": "Do I need Claude to use it?", "acceptedAnswer": { "@type": "Answer", "text": "No. The three scripts run on their own with Python 3.9 or newer. The skill teaches Claude Code, or another agent that reads Agent Skills, to run them for you, check that every change was found, and set up a password-protected review link." } }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+:root{--bg:#fbfaf7;--text:#18181b;--muted:#55555e;--card:#fff;--border:#e4e4e7;--code:#f4f4f5;--mark:#ffe600;--ink:#111113;--del:#c1121f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111113;--text:#f4f4f5;--muted:#a1a1aa;--card:#1a1a1d;--border:#2c2c31;--code:#1f1f23;--del:#ff6b6b}}
+:root[data-theme="dark"]{--bg:#111113;--text:#f4f4f5;--muted:#a1a1aa;--card:#1a1a1d;--border:#2c2c31;--code:#1f1f23;--del:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header.top{border-bottom:1px solid var(--border)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;flex-wrap:wrap}
+.logo{font-weight:800;text-decoration:none;font-size:18px}
+mark,.hl{background:var(--mark);color:#111;padding:0 .2em;border-radius:3px}
+nav a{margin-left:18px;text-decoration:none;color:var(--muted);font-weight:600;font-size:15px}
+nav a:hover{color:var(--text)}
+.hero{padding:56px 0 24px}
+.hero h1{font-size:clamp(32px,6vw,54px);line-height:1.08;margin:0 0 18px;letter-spacing:-.02em}
+.lead{font-size:clamp(18px,2.4vw,21px);color:var(--muted);max-width:760px;margin:0 0 28px}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:36px}
+.btn{display:inline-block;padding:12px 20px;border-radius:10px;font-weight:700;text-decoration:none;border:1.5px solid var(--border)}
+.btn.primary{background:var(--mark);color:#111;border-color:var(--mark)}
+.shot{width:100%;height:auto;border-radius:14px;border:1px solid var(--border);box-shadow:0 18px 50px rgba(0,0,0,.12);display:block}
+section{padding:44px 0;border-top:1px solid var(--border)}
+h2{font-size:clamp(24px,3.6vw,32px);margin:0 0 18px;letter-spacing:-.01em}
+h3{font-size:19px;margin:26px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px}
+.card b{display:block;margin-bottom:4px}
+.box{display:inline-block;background:var(--ink);color:#fff;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:700}
+.box i{font-style:normal;color:var(--mark)}
+del{color:var(--del)}
+pre{background:var(--code);border:1px solid var(--border);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:14px;line-height:1.5;margin:8px 0 18px}
+code{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+p code,li code,td code{background:var(--code);padding:1px 5px;border-radius:4px}
+.table{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+thead th{background:var(--code)}
+tbody tr:last-child td{border-bottom:0}
+ol.steps{padding-left:22px}
+ol.steps li{margin-bottom:10px}
+footer{border-top:1px solid var(--border);padding:28px 0 48px;color:var(--muted);font-size:15px}
+@media (max-width:640px){nav a{margin:0 14px 0 0}.hero{padding-top:36px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="logo" href="./">Visual Website <mark>Diff</mark></a>
+<nav><a href="demo/">Live demo</a><a href="#install">Install</a><a href="#faq">FAQ</a><a href="https://github.com/NHTanvir/visual-website-diff">GitHub</a></nav>
+</div></header>
+<main>
+<div class="wrap hero">
+<h1>See every <span class="hl">changed word</span> between two versions of a website</h1>
+<p class="lead">Visual Website Diff is an open-source Agent Skill for Claude Code that compares every page of two versions of a website and highlights each changed word on the live new site, with the old text shown underneath. Send the result as one link, and a client, boss or teammate can review every content change without reading a code diff.</p>
+<div class="btns"><a class="btn primary" href="demo/">Try the live demo</a><a class="btn" href="https://github.com/NHTanvir/visual-website-diff">View on GitHub</a></div>
+<img class="shot" src="img/hero.png" width="2560" height="1280" alt="A café menu page reviewed with Visual Website Diff: changed prices highlighted in yellow, the old prices struck through in black boxes underneath, a new menu item, a removed one, and a Prev/Next bar at Change 2/4">
+</div>
+
+<section><div class="wrap">
+<h2>What reviewers see</h2>
+<div class="grid">
+<div class="card"><b>Yellow on what changed</b>New or changed words only, on the real page. The rest stays as it is.</div>
+<div class="card"><b>The old text, right below</b><span class="box"><i>▲ OLD TEXT</i> Price <del>$2.50</del></span> under each change, plus <span class="box"><i>▲ NEW</i></span> and <span class="box"><i>REMOVED HERE</i></span>.</div>
+<div class="card"><b>Every page, one by one</b>A NEW PAGE banner on pages the old site lacks, and outlines on changed images.</div>
+<div class="card"><b>‹ Prev · Change 2/4 · Next ›</b>Step through every change. Each one has its own link, such as <code>/pricing/#change-3</code>.</div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<h2>How it works</h2>
+<ol class="steps">
+<li><b><code>pagediff.py</code></b> reads the sitemap, fetches every page from both versions, and diffs the text visitors read, block by block and word by word.</li>
+<li><b><code>review_proxy.py</code></b> serves the new version through a local proxy that adds one script tag to each page. Your site's code is never touched.</li>
+<li><b><code>mark.js</code></b> highlights the changes in the reviewer's browser with the CSS Custom Highlight API and adds the old-text boxes and the Prev/Next bar.</li>
+</ol>
+<p>No packages, no build step, no account: Python's standard library and plain browser JavaScript. Works with WordPress, WooCommerce, Next.js, Laravel, Django, Rails, Hugo, Jekyll, Astro and static HTML.</p>
+<img class="shot" src="img/demo.gif" width="960" height="540" loading="lazy" alt="Walk-through of the demo: the home, menu and visit pages with their changes marked, then a new catering page flagged NEW PAGE">
+</div></section>
+
+<section id="install"><div class="wrap">
+<h2>Install</h2>
+<h3>Claude Code plugin</h3>
+<pre><code>/plugin marketplace add NHTanvir/visual-website-diff
+/plugin install visual-website-diff@visual-website-diff</code></pre>
+<h3>Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot and more</h3>
+<pre><code>gh skill install NHTanvir/visual-website-diff visual-website-diff --agent claude-code --scope user</code></pre>
+<h3>Without an agent</h3>
+<pre><code>git clone https://github.com/NHTanvir/visual-website-diff
+cd visual-website-diff
+python3 -m http.server 8801 -d examples/demo-site/old &amp;
+python3 -m http.server 8802 -d examples/demo-site/new &amp;
+python3 skills/visual-website-diff/scripts/pagediff.py --new http://localhost:8802 --old http://localhost:8801 --out review/pages
+cp skills/visual-website-diff/scripts/mark.js review/
+python3 skills/visual-website-diff/scripts/review_proxy.py --target http://localhost:8802 --review-dir review --port 8790</code></pre>
+<p>Then open <code>http://localhost:8790</code>. With the skill installed, just ask: “Show my client what changed between staging and production.”</p>
+</div></section>
+
+<section><div class="wrap">
+<h2>Compared with other tools</h2>
+<div class="table"><table>
+<thead><tr><th></th><th>Visual Website Diff</th><th>Percy, Chromatic, Applitools</th><th>BackstopJS, Playwright screenshots</th><th>Visualping, changedetection.io</th><th>Diffchecker</th></tr></thead>
+<tbody>
+<tr><th>Compares</th><td>The words visitors read</td><td>Screenshots</td><td>Screenshots</td><td>One URL over time</td><td>Text you paste in</td></tr>
+<tr><th>Old text on the live page</th><td>Yes</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
+<tr><th>Built for</th><td>Reviewing content changes with anyone</td><td>UI regression testing in CI</td><td>UI regression testing</td><td>Alerts when a page changes</td><td>Comparing two texts</td></tr>
+<tr><th>Catches layout and styling</th><td>No</td><td>Yes</td><td>Yes</td><td>Partly</td><td>No</td></tr>
+<tr><th>Setup</th><td>Python 3</td><td>Account and SDK</td><td>Node and a config file</td><td>Account, or self-hosted</td><td>None</td></tr>
+<tr><th>Price</th><td>Free, MIT</td><td>Free tier, then paid</td><td>Free, open source</td><td>Free tier, or free self-hosted</td><td>Free tier</td></tr>
+</tbody></table></div>
+<p>If layout matters as much as wording, use it together with a screenshot tool, not instead of one.</p>
+</div></section>
+
+<section id="faq"><div class="wrap">
+<h2>FAQ</h2>
+<h3>How do I compare two versions of a website?</h3>
+<p>Run both versions, for example production and staging, or <code>main</code> and your branch. Then run <code>pagediff.py --new &lt;new-url&gt; --old &lt;old-url&gt; --out review/pages</code>. It compares every page in the sitemap and prints the number of changes on each. Serve the review with <code>review_proxy.py</code> to see each change marked on the page. With the skill installed, ask your agent to compare staging with production and it runs these steps for you.</p>
+<h3>How do I show a client what changed between staging and production?</h3>
+<p>Make the review, then share the proxy through ngrok with a password set in an ngrok traffic policy. Send the client the link and the password. They see the new site with every change marked and step through with Prev and Next; nothing needs installing on their side.</p>
+<h3>Does it work with WordPress, Next.js, Laravel or a static site?</h3>
+<p>Yes, with any site whose pages contain their text in the HTML the server sends: WordPress, WooCommerce, Next.js server-rendered and static pages, Laravel, Django, Rails, Hugo, Jekyll, Astro and plain HTML. For WordPress, use the core sitemap with <code>--sitemap /wp-sitemap.xml</code>. A page whose text is built entirely in the browser is not supported yet.</p>
+<h3>Does it change my website's code?</h3>
+<p>No. A local proxy adds the overlay on the way to the browser. You can also add one script tag to your own dev server and take it out after the review.</p>
+<h3>What changes does it not catch?</h3>
+<p>Layout, styling and colour changes; text that JavaScript adds after the page loads; text inside images (images whose file changed are outlined, not compared); pages missing from the sitemap or the list of paths; and pages behind a login, because it compares what a logged-out visitor sees.</p>
+<h3>Is this visual regression testing?</h3>
+<p>No. Visual regression tools compare screenshots pixel by pixel to catch broken layouts. Visual Website Diff compares the words on each page and shows the old wording in place, for reviewing content: copy edits, prices, legal text, translations and migrations.</p>
+<h3>Do I need Claude to use it?</h3>
+<p>No. The three scripts run on their own with Python 3.9 or newer. The skill teaches Claude Code, or another agent that reads Agent Skills, to run them for you, check that every change was found, and set up a password-protected review link.</p>
+</div></section>
+</main>
+<footer><div class="wrap">Visual Website Diff is free and open source under the MIT license. <a href="https://github.com/NHTanvir/visual-website-diff">Source, issues and docs on GitHub</a>.</div></footer>
+</body>
+</html>
